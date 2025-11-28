@@ -1,0 +1,248 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}{{ hospital.name }} - MediCompare+{% endblock %}
+
+{% block content %}
+
+<div class="mt-4">
+    <a href="{% url 'hospital:home' %}" class="btn btn-sm btn-secondary mb-3">← Back to Home</a>
+</div>
+
+<!-- HOSPITAL HEADER -->
+<div class="card mb-4">
+    <div class="card-header">
+        <div>
+            <h1 class="hospital-name">{{ hospital.name }}</h1>
+            <p class="hospital-city">📍 {{ hospital.city }}</p>
+        </div>
+        <div>
+            <div class="rating" style="margin-bottom: 0.5rem;">
+                <span class="star">⭐</span>
+                <span class="rating-value">{{ hospital.rating }}/5.0</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <!-- Key Information Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <div>
+                <div class="text-muted mb-1" style="font-size: 0.9rem;">📞 Contact</div>
+                <div style="font-weight: 600;">{{ hospital.phone }}</div>
+            </div>
+            <div>
+                <div class="text-muted mb-1" style="font-size: 0.9rem;">📍 Address</div>
+                <div style="font-weight: 600;">{{ hospital.address }}</div>
+            </div>
+            <div>
+                <div class="text-muted mb-1" style="font-size: 0.9rem;">🏢 Type</div>
+                <div style="font-weight: 600;">
+                    {% if hospital.is_government %}Government{% else %}Private{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <h3 class="mb-2" style="font-size: 1.1rem;">Services & Facilities</h3>
+        <div class="hospital-features mb-3">
+            {% if hospital.insurance_supported %}
+            <span class="tag">💳 Insurance Supported</span>
+            {% endif %}
+            {% if hospital.emergency_24x7 %}
+            <span class="tag">🚑 24/7 Emergency</span>
+            {% endif %}
+            {% if hospital.icu_available %}
+            <span class="tag">🏥 ICU Available</span>
+            {% endif %}
+            {% if hospital.nicu_available %}
+            <span class="tag">👶 NICU Available</span>
+            {% endif %}
+            {% if hospital.is_government %}
+            <span class="tag">🏛️ Government Hospital</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- TWO COLUMN LAYOUT -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+    <!-- LEFT: TREATMENTS & DOCTORS -->
+    <div>
+        <!-- TREATMENT COSTS -->
+        <section class="card mb-4">
+            <h2 class="section-title mb-3">💰 Available Treatments & Costs</h2>
+            
+            {% if treatment_costs %}
+                <div style="display: grid; gap: 1rem;">
+                    {% for cost in treatment_costs %}
+                    <div style="
+                        padding: 1rem;
+                        border: 1px solid #e5e5ea;
+                        border-radius: 8px;
+                        display: grid;
+                        grid-template-columns: 1fr auto;
+                        gap: 1rem;
+                        align-items: center;
+                    ">
+                        <div>
+                            <h4 style="margin-bottom: 0.25rem; font-size: 1rem;">{{ cost.treatment.name }}</h4>
+                            <p class="text-muted" style="font-size: 0.85rem;">Treatment procedure</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.9rem; color: #6f6f77; margin-bottom: 0.25rem;">Price Range</div>
+                            <div style="font-size: 1.2rem; font-weight: 600; color: #34C759;">
+                                ₹{{ cost.min_cost|floatformat:0 }} - ₹{{ cost.max_cost|floatformat:0 }}
+                            </div>
+                            <div style="font-size: 0.8rem; color: #86868b; margin-top: 0.25rem;">
+                                Avg: ₹{{ cost.average_cost|floatformat:0 }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+            <p class="text-muted">No treatment costs available yet.</p>
+            {% endif %}
+        </section>
+
+        <!-- DOCTORS -->
+        <section class="card">
+            <h2 class="section-title mb-3">👨‍⚕️ Doctors & Specialists</h2>
+            
+            {% if doctors %}
+                <div style="display: grid; gap: 1rem;">
+                    {% for doctor in doctors %}
+                    <div class="doctor-item">
+                        <div class="doctor-name">Dr. {{ doctor.name }}</div>
+                        <div class="doctor-specialization">{{ doctor.specialization }}</div>
+                        <div class="doctor-details">
+                            <div>
+                                <span class="text-muted" style="font-size: 0.85rem;">Experience</span>
+                                <div style="font-weight: 600;">{{ doctor.experience }} years</div>
+                            </div>
+                            <div>
+                                <span class="text-muted" style="font-size: 0.85rem;">Rating</span>
+                                <div class="rating" style="margin-top: 0.25rem;">
+                                    <span class="star">⭐</span>
+                                    <span class="rating-value">{{ doctor.rating }}/5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+            <p class="text-muted">No doctors available yet.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- RIGHT: SUMMARY & ACTION -->
+    <aside>
+        <!-- SUMMARY CARD -->
+        <div class="card mb-4">
+            <h3 class="card-title mb-3">Quick Summary</h3>
+            
+            <div style="display: grid; gap: 1rem;">
+                <div style="padding: 1rem; background-color: #f5f5f7; border-radius: 8px;">
+                    <div class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.25rem;">Overall Rating</div>
+                    <div class="rating" style="margin-top: 0.25rem;">
+                        <span class="star">⭐</span>
+                        <span class="rating-value">{{ hospital.rating }}/5.0</span>
+                    </div>
+                </div>
+
+                <div style="padding: 1rem; background-color: #f5f5f7; border-radius: 8px;">
+                    <div class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.5rem;">
+                        Total Treatments Available
+                    </div>
+                    <div style="font-size: 1.75rem; font-weight: 600;">
+                        {{ treatment_costs|length }}
+                    </div>
+                </div>
+
+                <div style="padding: 1rem; background-color: #f5f5f7; border-radius: 8px;">
+                    <div class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.5rem;">
+                        Medical Specialists
+                    </div>
+                    <div style="font-size: 1.75rem; font-weight: 600;">
+                        {{ doctors|length }}
+                    </div>
+                </div>
+
+                <div style="padding: 1rem; background-color: #f5f5f7; border-radius: 8px;">
+                    <div class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.5rem;">
+                        Average Doctor Experience
+                    </div>
+                    <div style="font-size: 1.5rem; font-weight: 600;">
+                        {% widthratio doctors|length 1 1 %} yrs
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FACILITIES CHECKLIST -->
+        <div class="card mb-4">
+            <h3 class="card-title mb-3">Facilities</h3>
+            <div style="display: grid; gap: 0.75rem;">
+                <label class="filter-label">
+                    <input type="checkbox" disabled {% if hospital.icu_available %}checked{% endif %}>
+                    <span style="margin-left: 0;">🏥 ICU</span>
+                </label>
+                <label class="filter-label">
+                    <input type="checkbox" disabled {% if hospital.nicu_available %}checked{% endif %}>
+                    <span style="margin-left: 0;">👶 NICU</span>
+                </label>
+                <label class="filter-label">
+                    <input type="checkbox" disabled {% if hospital.emergency_24x7 %}checked{% endif %}>
+                    <span style="margin-left: 0;">🚑 24/7 Emergency</span>
+                </label>
+                <label class="filter-label">
+                    <input type="checkbox" disabled {% if hospital.insurance_supported %}checked{% endif %}>
+                    <span style="margin-left: 0;">💳 Insurance Support</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- MAP PLACEHOLDER -->
+        <div class="card">
+            <h3 class="card-title mb-3">📍 Location</h3>
+            <div style="
+                width: 100%;
+                height: 200px;
+                background-color: #e5e5ea;
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #86868b;
+                text-align: center;
+                font-size: 0.9rem;
+            ">
+                <div>
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🗺️</div>
+                    <div>Google Maps integration</div>
+                    <div style="font-size: 0.8rem; margin-top: 0.25rem;">{{ hospital.address }}</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- BOTTOM ACTION -->
+<div style="display: flex; gap: 1rem; margin-top: 3rem;">
+    <button onclick="addToComparison({{ hospital.id }})" class="btn btn-lg btn-secondary flex-grow-1">
+        Add to Compare
+    </button>
+    <a href="{% url 'hospital:home' %}" class="btn btn-lg btn-primary flex-grow-1">
+        Search More Hospitals
+    </a>
+</div>
+
+<style>
+.flex-grow-1 {
+    flex: 1;
+}
+</style>
+
+{% endblock %}

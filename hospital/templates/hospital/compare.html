@@ -1,0 +1,165 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Compare Hospitals - MediCompare+{% endblock %}
+
+{% block content %}
+
+<div class="mt-4">
+    <a href="{% url 'hospital:home' %}" class="btn btn-sm btn-secondary mb-2">← Back to Home</a>
+</div>
+
+<h1 class="mb-4">Hospital Comparison</h1>
+
+{% if hospital_count == 0 %}
+    <div class="card text-center p-4">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">⚖️</div>
+        <h2>No Hospitals to Compare</h2>
+        <p class="text-muted">Add hospitals from the search results to compare them side-by-side.</p>
+        <a href="{% url 'hospital:home' %}" class="btn btn-primary mt-3">Start Searching</a>
+    </div>
+{% else %}
+    <!-- COMPARISON TABLE -->
+    <div style="overflow-x: auto; margin-bottom: 2rem;">
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th style="width: 200px;">Hospital</th>
+                    <th>Location</th>
+                    <th>Rating</th>
+                    <th>Type</th>
+                    <th>Insurance</th>
+                    <th>Facilities</th>
+                    <th>Avg Doctor Exp</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in comparison_data %}
+                <tr>
+                    <td>
+                        <strong style="display: block;">{{ item.hospital.name }}</strong>
+                        <span class="text-muted" style="font-size: 0.85rem;">📞 {{ item.hospital.phone }}</span>
+                    </td>
+                    <td>
+                        📍 {{ item.hospital.city }}
+                    </td>
+                    <td>
+                        <div class="rating">
+                            <span class="star">⭐</span>
+                            <span class="rating-value">{{ item.hospital.rating }}/5</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if item.hospital.is_government %}
+                            <span class="badge badge-success">Government</span>
+                        {% else %}
+                            <span class="badge badge-primary">Private</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.hospital.insurance_supported %}
+                            <span class="badge badge-success">✓ Yes</span>
+                        {% else %}
+                            <span class="badge badge-danger">✗ No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="font-size: 0.9rem;">
+                            {% if item.hospital.icu_available %}<span class="tag">🏥 ICU</span>{% endif %}
+                            {% if item.hospital.nicu_available %}<span class="tag">👶 NICU</span>{% endif %}
+                            {% if item.hospital.emergency_24x7 %}<span class="tag">🚑 24/7</span>{% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <strong>{{ item.avg_doctor_experience }} yrs</strong>
+                        <div class="rating" style="margin-top: 0.25rem;">
+                            <span class="star">⭐</span>
+                            <span class="rating-value" style="margin-left: 0;">{{ item.avg_doctor_rating }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <a href="{% url 'hospital:hospital_detail' item.hospital.id %}" class="btn btn-sm btn-primary">
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- DETAILED COMPARISON -->
+    <h2 class="section-title mt-4">Detailed Information</h2>
+    <div class="grid grid-cols-1">
+        {% for item in comparison_data %}
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title mb-1">{{ item.hospital.name }}</h3>
+                    <p class="text-muted">{{ item.hospital.address }}</p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <div class="text-muted" style="font-size: 0.9rem;">Rating</div>
+                        <div class="rating" style="margin-top: 0.5rem;">
+                            <span class="star">⭐</span>
+                            <span class="rating-value">{{ item.hospital.rating }}/5</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 0.9rem;">Doctors</div>
+                        <div style="font-size: 1.25rem; font-weight: 600; margin-top: 0.5rem;">
+                            {{ item.doctors_count }}
+                        </div>
+                    </div>
+                    <div>
+                        <div class="text-muted" style="font-size: 0.9rem;">Avg Experience</div>
+                        <div style="font-size: 1.25rem; font-weight: 600; margin-top: 0.5rem;">
+                            {{ item.avg_doctor_experience }} years
+                        </div>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid #e5e5ea; padding-top: 1rem;">
+                    <h4 style="margin-bottom: 0.75rem; font-size: 1rem;">Facilities & Services</h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        {% if item.hospital.icu_available %}
+                        <span class="tag">🏥 ICU Available</span>
+                        {% endif %}
+                        {% if item.hospital.nicu_available %}
+                        <span class="tag">👶 NICU Available</span>
+                        {% endif %}
+                        {% if item.hospital.emergency_24x7 %}
+                        <span class="tag">🚑 24/7 Emergency</span>
+                        {% endif %}
+                        {% if item.hospital.insurance_supported %}
+                        <span class="tag">💳 Insurance Support</span>
+                        {% endif %}
+                        {% if item.hospital.is_government %}
+                        <span class="tag">🏛️ Government</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a href="{% url 'hospital:hospital_detail' item.hospital.id %}" class="btn btn-primary">
+                    Full Details & Doctors
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 3rem;">
+        <a href="{% url 'hospital:home' %}" class="btn btn-secondary">
+            ← Search for More Hospitals
+        </a>
+    </div>
+
+{% endif %}
+
+{% endblock %}

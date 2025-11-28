@@ -1,0 +1,220 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Medical Profile - MediCompare+{% endblock %}
+
+{% block content %}
+
+<div class="mt-4 mb-4">
+    <a href="{% url 'hospital:home' %}" class="btn btn-sm btn-secondary">← Back to Home</a>
+</div>
+
+<!-- HEADER -->
+<div class="card mb-4">
+    <div class="text-center">
+        <h1 class="hospital-name">{{ user_profile.name }}'s Medical Profile</h1>
+        <p class="text-muted">Scanned from QR Code • Blood Group: <strong>{{ user_profile.blood_group }}</strong></p>
+    </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+    <!-- LEFT: PROFILE INFORMATION -->
+    <div>
+        <div class="card mb-4">
+            <h2 class="section-title mb-3">👤 Personal Information</h2>
+            
+            <div class="profile-field">
+                <div class="profile-field-label">Name</div>
+                <div class="profile-field-value">{{ user_profile.name }}</div>
+            </div>
+
+            <div class="profile-field">
+                <div class="profile-field-label">Age</div>
+                <div class="profile-field-value">{{ user_profile.age }} years</div>
+            </div>
+
+            <div class="profile-field">
+                <div class="profile-field-label">Blood Group</div>
+                <div class="profile-field-value">
+                    <span class="badge badge-danger" style="font-size: 1.1rem; padding: 0.5rem 1rem;">
+                        {{ user_profile.blood_group }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALLERGIES -->
+        <div class="card mb-4">
+            <h3 class="card-title mb-3">⚠️ Allergies</h3>
+            {% if allergies %}
+                <div style="display: grid; gap: 0.75rem;">
+                    {% for allergy in allergies %}
+                    <div style="
+                        padding: 0.75rem;
+                        background-color: #ffebee;
+                        border-left: 3px solid #FF3B30;
+                        border-radius: 4px;
+                        color: #c62828;
+                        font-weight: 500;
+                    ">
+                        {{ allergy }}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+            <p class="text-muted">No allergies recorded</p>
+            {% endif %}
+        </div>
+
+        <!-- CHRONIC CONDITIONS -->
+        <div class="card mb-4">
+            <h3 class="card-title mb-3">🏥 Chronic Conditions</h3>
+            {% if conditions %}
+                <div style="display: grid; gap: 0.75rem;">
+                    {% for condition in conditions %}
+                    <div style="
+                        padding: 0.75rem;
+                        background-color: #fff3e0;
+                        border-left: 3px solid #FF9500;
+                        border-radius: 4px;
+                        color: #e65100;
+                        font-weight: 500;
+                    ">
+                        {{ condition }}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+            <p class="text-muted">No chronic conditions recorded</p>
+            {% endif %}
+        </div>
+
+        <!-- MEDICATIONS -->
+        <div class="card">
+            <h3 class="card-title mb-3">💊 Current Medications</h3>
+            {% if medications %}
+                <div style="display: grid; gap: 0.75rem;">
+                    {% for med in medications %}
+                    <div style="
+                        padding: 0.75rem;
+                        background-color: #e8f5e9;
+                        border-left: 3px solid #34C759;
+                        border-radius: 4px;
+                        color: #2e7d32;
+                        font-weight: 500;
+                    ">
+                        {{ med }}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+            <p class="text-muted">No medications recorded</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- RIGHT: QR CODE & RECOMMENDATIONS -->
+    <div>
+        <!-- QR CODE -->
+        <div class="card mb-4">
+            <h3 class="card-title mb-3 text-center">📱 QR Medical Profile</h3>
+            {% if user_profile.qr_image %}
+            <div style="
+                display: flex;
+                justify-content: center;
+                padding: 2rem;
+                background-color: #f5f5f7;
+                border-radius: 12px;
+                margin-bottom: 1rem;
+            ">
+                <img 
+                    src="{{ user_profile.qr_image.url }}" 
+                    alt="Medical QR Code" 
+                    style="
+                        width: 250px;
+                        height: 250px;
+                        border-radius: 8px;
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+                    "
+                >
+            </div>
+            {% else %}
+            <div style="
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 250px;
+                background-color: #f5f5f7;
+                border-radius: 12px;
+                margin-bottom: 1rem;
+                color: #86868b;
+            ">
+                QR Code not generated yet
+            </div>
+            {% endif %}
+
+            <p class="text-muted text-center" style="font-size: 0.85rem;">
+                Scan this QR code with your phone to quickly share your medical profile
+            </p>
+
+            <div style="
+                background-color: #f5f5f7;
+                padding: 0.75rem;
+                border-radius: 8px;
+                margin-top: 1rem;
+                font-size: 0.8rem;
+                font-family: monospace;
+                word-break: break-all;
+                text-align: center;
+                color: #86868b;
+            ">
+                Token: {{ user_profile.qr_token }}
+            </div>
+        </div>
+
+        <!-- RECOMMENDED HOSPITALS -->
+        {% if suggested_hospitals %}
+        <div class="card">
+            <h3 class="card-title mb-3">🏥 Recommended Hospitals</h3>
+            <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 1rem;">
+                Based on your health conditions
+            </p>
+
+            <div style="display: grid; gap: 1rem;">
+                {% for hospital in suggested_hospitals %}
+                <div style="
+                    padding: 1rem;
+                    border: 1px solid #e5e5ea;
+                    border-radius: 8px;
+                    transition: all 0.3s ease;
+                " onmouseover="this.style.boxShadow='0 4px 12px rgba(0, 0, 0, 0.12)'" onmouseout="this.style.boxShadow='none'">
+                    <div style="font-weight: 600; margin-bottom: 0.25rem;">{{ hospital.name }}</div>
+                    <div class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.5rem;">
+                        📍 {{ hospital.city }}
+                    </div>
+                    <div class="rating mb-2">
+                        <span class="star">⭐</span>
+                        <span class="rating-value">{{ hospital.rating }}/5</span>
+                    </div>
+                    <a href="{% url 'hospital:hospital_detail' hospital.id %}" class="btn btn-sm btn-primary" style="width: 100%; text-align: center;">
+                        View Hospital
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- EMERGENCY INFORMATION BOX -->
+<div class="alert alert-danger" style="margin-top: 3rem;">
+    <div>
+        <strong>⚠️ EMERGENCY INFORMATION</strong>
+        <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+            This is a medical profile scanned from a QR code. Please verify all information with the patient or their medical records before providing treatment.
+        </p>
+    </div>
+</div>
+
+{% endblock %}

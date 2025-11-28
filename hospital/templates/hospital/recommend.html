@@ -1,0 +1,112 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Hospital Recommendations - MediCompare+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:900px; margin:40px auto;">
+    <h1>AI Hospital Recommendation</h1>
+    <p>Enter your condition, budget and city to get recommendations.</p>
+
+    <form method="post" style="margin-bottom:24px;">
+        {% csrf_token %}
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div style="flex:2; min-width:220px;">
+                <label>Condition / Treatment</label>
+                <input type="text" name="condition" value="{{ query }}" placeholder="e.g. Knee Replacement" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd;">
+            </div>
+            <div style="flex:1; min-width:140px;">
+                <label>Budget (INR)</label>
+                <input type="number" name="budget" value="{{ budget|default_if_none:'' }}" placeholder="e.g. 50000" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd;">
+            </div>
+            <div style="flex:1; min-width:140px;">
+                <label>City</label>
+                <input type="text" name="city" value="{{ city }}" placeholder="Your city" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd;">
+            </div>
+            <div style="flex:0 0 120px; display:flex; align-items:flex-end;">
+                <button type="submit" style="padding:10px 18px; background:#007AFF; color:white; border-radius:8px; border:none; cursor:pointer;">Recommend</button>
+            </div>
+        </div>
+    </form>
+
+    {% if results %}
+        {% if results.error %}
+            <div style="padding:12px; background:#fee; border-left:4px solid #c00;">{{ results.error }}</div>
+        {% else %}
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+                <div style="background:white; padding:16px; border-radius:8px; border:1px solid #eee;">
+                    <h3>Best Hospital (by rating)</h3>
+                    {% if results.best_hospital %}
+                        <strong>{{ results.best_hospital.hospital.name }}</strong>
+                        <div>City: {{ results.best_hospital.hospital.city }}</div>
+                        <div>Rating: {{ results.best_hospital.hospital.rating }}</div>
+                        <div>Avg Cost: ₹{{ results.best_hospital.avg_cost }}</div>
+                        <a href="{% url 'hospital:hospital_detail' results.best_hospital.hospital.id %}">View details</a>
+                    {% else %}
+                        <div>No hospital found for this treatment.</div>
+                    {% endif %}
+                </div>
+
+                <div style="background:white; padding:16px; border-radius:8px; border:1px solid #eee;">
+                    <h3>Cheapest Option</h3>
+                    {% if results.cheapest %}
+                        <strong>{{ results.cheapest.hospital.name }}</strong>
+                        <div>City: {{ results.cheapest.hospital.city }}</div>
+                        <div>Avg Cost: ₹{{ results.cheapest.avg_cost }}</div>
+                        <div>Rating: {{ results.cheapest.hospital.rating }}</div>
+                        <a href="{% url 'hospital:hospital_detail' results.cheapest.hospital.id %}">View details</a>
+                    {% else %}
+                        <div>No pricing data available.</div>
+                    {% endif %}
+                </div>
+
+                <div style="background:white; padding:16px; border-radius:8px; border:1px solid #eee;">
+                    <h3>Closest Option</h3>
+                    {% if results.closest %}
+                        <strong>{{ results.closest.hospital.name }}</strong>
+                        <div>City: {{ results.closest.hospital.city }}</div>
+                        <div>Rating: {{ results.closest.hospital.rating }}</div>
+                        <div>Avg Cost: ₹{{ results.closest.avg_cost }}</div>
+                        <a href="{% url 'hospital:hospital_detail' results.closest.hospital.id %}">View details</a>
+                    {% else %}
+                        <div>No nearby hospital found.</div>
+                    {% endif %}
+                </div>
+
+                <div style="background:white; padding:16px; border-radius:8px; border:1px solid #eee;">
+                    <h3>Best Doctor Match</h3>
+                    {% if results.best_doctor %}
+                        <strong>Dr. {{ results.best_doctor.name }}</strong>
+                        <div>Specialization: {{ results.best_doctor.specialization }}</div>
+                        <div>Hospital: {{ results.best_doctor.hospital.name }}</div>
+                        <div>Rating: {{ results.best_doctor.rating }} | Experience: {{ results.best_doctor.experience }} yrs</div>
+                        <a href="{% url 'hospital:hospital_detail' results.best_doctor.hospital.id %}">View hospital</a>
+                    {% else %}
+                        <div>No doctor match found for the condition.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if results.affordable %}
+                <div style="margin-top:18px; padding:12px; background:#efe; border-left:4px solid #34C759;">
+                    <strong>Within your budget:</strong> {{ results.affordable.hospital.name }} — ₹{{ results.affordable.avg_cost }}
+                </div>
+            {% elif budget %}
+                <div style="margin-top:18px; padding:12px; background:#fff4e5; border-left:4px solid #FF9500;">
+                    <strong>No hospitals found within ₹{{ budget }}.</strong>
+                </div>
+            {% endif %}
+
+            <div style="margin-top:18px;">
+                <h4>Other hospitals offering {{ results.treatment.name }}</h4>
+                <ul>
+                    {% for info in results.hospital_infos %}
+                        <li style="margin-bottom:8px;">
+                            <strong>{{ info.hospital.name }}</strong> — ₹{{ info.avg_cost }} — Rating: {{ info.hospital.rating }} — City: {{ info.hospital.city }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

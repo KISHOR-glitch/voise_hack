@@ -1,0 +1,91 @@
+{% extends "hospital/base.html" %}
+{% load static %}
+
+{% block title %}Medical Report Upload - MediCompare+{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 40px auto; padding: 0 20px;">
+    <!-- Header -->
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="font-size: 32px; font-weight: 700; color: #333; margin-bottom: 8px;">📋 Medical Report</h1>
+        <p style="font-size: 16px; color: #666;">Update your health profile</p>
+    </div>
+
+    <!-- Error Message -->
+    {% if error %}
+        <div style="background: #fee; border-left: 4px solid #c00; padding: 16px; border-radius: 8px; margin-bottom: 24px; color: #c00; font-size: 14px;">
+            <strong>⚠️ Error:</strong> {{ error }}
+        </div>
+    {% endif %}
+
+    <!-- Form Card -->
+    <div style="background: white; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 32px; margin-bottom: 24px;">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <!-- Section: Medical Information -->
+            <h3 style="font-size: 18px; font-weight: 600; color: #333; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid #f0f0f0;">⚕️ Medical Information</h3>
+
+            <!-- Blood Group -->
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 14px;">Blood Group *</label>
+                <select name="blood_group" required style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; transition: border-color 0.3s;">
+                    <option value="">Select your blood group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
+
+            <!-- Allergies -->
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 14px;">Allergies</label>
+                <textarea name="allergies" rows="3" placeholder="List allergies (e.g., Penicillin, Shellfish, Peanuts)&#10;Separate multiple items with commas" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; font-family: inherit; transition: border-color 0.3s;"></textarea>
+                <small style="display: block; color: #999; margin-top: 4px;">Separate multiple items with commas</small>
+            </div>
+
+            <!-- Chronic Conditions -->
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 14px;">Chronic Conditions</label>
+                <textarea name="chronic_conditions" rows="3" placeholder="List chronic conditions (e.g., Diabetes, Hypertension, Asthma)&#10;Separate multiple items with commas" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; font-family: inherit; transition: border-color 0.3s;"></textarea>
+                <small style="display: block; color: #999; margin-top: 4px;">Separate multiple items with commas</small>
+            </div>
+
+            <!-- Current Medications -->
+            <div style="margin-bottom: 32px;">
+                <label style="display: block; font-weight: 600; color: #333; margin-bottom: 8px; font-size: 14px;">Current Medications</label>
+                <textarea name="medications" rows="3" placeholder="List current medications (e.g., Metformin 500mg, Lisinopril 10mg)&#10;Separate multiple items with commas" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; font-family: inherit; transition: border-color 0.3s;"></textarea>
+                <small style="display: block; color: #999; margin-top: 4px;">Separate multiple items with commas</small>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" style="width: 100%; padding: 14px; background: #007AFF; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.3s;">
+                ✅ Save Medical Report
+            </button>
+        </form>
+    </div>
+
+    <!-- Info Box -->
+    <div style="background: #f9f9f9; border-radius: 12px; padding: 20px; font-size: 14px;">
+        <p style="font-weight: 600; color: #333; margin-bottom: 10px;">ℹ️ How it works:</p>
+        <ul style="color: #666; margin: 0; padding-left: 20px;">
+            <li style="margin-bottom: 6px;"><strong>New profile?</strong> You'll get a unique QR code to share with healthcare providers</li>
+            <li style="margin-bottom: 6px;"><strong>Updating?</strong> Your information will be updated; your QR code stays the same</li>
+            <li><strong>Privacy:</strong> Your data is securely stored and only accessible via your QR code</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    select:focus, textarea:focus {
+        border-color: #007AFF !important;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+    }
+</style>
+{% endblock %}

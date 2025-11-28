@@ -1,0 +1,175 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Search Results - MediCompare+{% endblock %}
+
+{% block content %}
+
+<div class="mt-4">
+    <a href="{% url 'hospital:home' %}" class="btn btn-sm btn-secondary mb-2">← Back to Home</a>
+</div>
+
+<!-- SEARCH HEADER -->
+<h1 class="mb-2">Search Results for "{{ search_query }}"</h1>
+<p class="text-muted mb-4">Found {{ results|length }} hospital{{ results|length|pluralize }}</p>
+
+<!-- FILTERS & RESULTS LAYOUT -->
+<div style="display: grid; grid-template-columns: 250px 1fr; gap: 2rem; align-items: start;">
+    
+    <!-- FILTERS SIDEBAR -->
+    <aside>
+        <div class="filters">
+            <h3 class="filter-title mb-3">🔍 Filters</h3>
+            <form method="get" action="{% url 'hospital:search_results' %}">
+                <input type="hidden" name="treatment" value="{{ search_query }}">
+                
+                <!-- Sort -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <strong style="display: block; margin-bottom: 0.5rem;">Sort by:</strong>
+                    </label>
+                    <select name="sort" class="form-control" onchange="this.form.submit();">
+                        <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>⭐ Highest Rating</option>
+                        <option value="low_cost" {% if sort_by == 'low_cost' %}selected{% endif %}>💰 Lowest Cost</option>
+                        <option value="high_cost" {% if sort_by == 'high_cost' %}selected{% endif %}>💸 Highest Cost</option>
+                    </select>
+                </div>
+
+                <!-- Hospital Type -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <input type="checkbox" name="government" value="on" {% if is_government %}checked{% endif %} onchange="this.form.submit();">
+                        Government Hospitals
+                    </label>
+                </div>
+
+                <!-- Insurance -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <input type="checkbox" name="insurance" value="on" {% if insurance_supported %}checked{% endif %} onchange="this.form.submit();">
+                        Insurance Supported
+                    </label>
+                </div>
+
+                <!-- ICU -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <input type="checkbox" name="icu" value="on" {% if icu_available %}checked{% endif %} onchange="this.form.submit();">
+                        ICU Available
+                    </label>
+                </div>
+
+                <!-- Emergency 24/7 -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <input type="checkbox" name="emergency" value="on" {% if emergency_24x7 %}checked{% endif %} onchange="this.form.submit();">
+                        24/7 Emergency
+                    </label>
+                </div>
+            </form>
+        </div>
+    </aside>
+
+    <!-- RESULTS -->
+    <section>
+        {% if results %}
+            <div class="grid grid-cols-1">
+                {% for item in results %}
+                <div class="card hospital-card">
+                    <!-- Header -->
+                    <div class="card-header">
+                        <div>
+                            <h2 class="hospital-name mb-1">{{ item.hospital.name }}</h2>
+                            <p class="hospital-city">📍 {{ item.hospital.city }}</p>
+                        </div>
+                        <div class="badge badge-gray" style="align-self: flex-start;">
+                            {{ item.hospital.phone }}
+                        </div>
+                    </div>
+
+                    <!-- Rating & Features -->
+                    <div class="hospital-meta mb-2">
+                        <div class="hospital-rating">
+                            <span class="star">⭐</span>
+                            <span class="rating-value">{{ item.hospital.rating }}/5.0</span>
+                        </div>
+                        
+                        {% if item.hospital.is_government %}
+                        <span class="badge badge-success">Government</span>
+                        {% else %}
+                        <span class="badge badge-primary">Private</span>
+                        {% endif %}
+
+                        {% if item.hospital.insurance_supported %}
+                        <span class="badge badge-success">✓ Insurance</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Facilities -->
+                    <div class="hospital-features mb-3">
+                        {% if item.hospital.icu_available %}
+                        <span class="tag">🏥 ICU Available</span>
+                        {% endif %}
+                        {% if item.hospital.nicu_available %}
+                        <span class="tag">👶 NICU Available</span>
+                        {% endif %}
+                        {% if item.hospital.emergency_24x7 %}
+                        <span class="tag">🚑 24/7 Emergency</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Address -->
+                    <p class="text-muted mb-3" style="font-size: 0.9rem;">
+                        📍 {{ item.hospital.address }}
+                    </p>
+
+                    <!-- Cost Information -->
+                    {% if item.treatments %}
+                    <div style="background-color: #f5f5f7; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <h4 style="margin-bottom: 0.5rem; font-size: 0.95rem;">💰 Treatment Costs:</h4>
+                        <div style="display: grid; gap: 0.5rem;">
+                            {% for treatment_cost in item.treatments %}
+                            <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                                <span><strong>{{ treatment_cost.treatment.name }}:</strong></span>
+                                <span>₹{{ treatment_cost.min_cost|floatformat:0 }} - ₹{{ treatment_cost.max_cost|floatformat:0 }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #e5e5ea; font-weight: 600; color: #34C759;">
+                            Average: ₹{{ item.avg_cost|floatformat:0 }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="hospital-actions">
+                        <a href="{% url 'hospital:hospital_detail' item.hospital.id %}" class="btn btn-sm btn-primary">
+                            View Details
+                        </a>
+                        <button type="button" onclick="addToComparison({{ item.hospital.id }})" class="btn btn-sm btn-secondary">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Comparison Action -->
+            <div style="margin-top: 2rem;">
+                <a href="{% url 'hospital:compare' %}" class="btn btn-lg btn-primary btn-block">
+                    Compare Selected Hospitals ↗
+                </a>
+            </div>
+
+        {% else %}
+        <div class="card text-center p-4">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+            <h2>No Results Found</h2>
+            <p class="text-muted">Try searching with different keywords or adjust your filters.</p>
+            <a href="{% url 'hospital:home' %}" class="btn btn-primary mt-3">Go Back Home</a>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

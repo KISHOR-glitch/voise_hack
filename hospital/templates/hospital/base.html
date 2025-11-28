@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediCompare+ - Hospital Cost Comparison{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'hospital/css/apple.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- HEADER / NAVIGATION -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🏥</span>MediCompare+
+            </div>
+            <nav class="nav">
+                <a href="{% url 'hospital:home' %}">Home</a>
+                <a href="{% url 'hospital:upload_report' %}">📋 Medical Report</a>
+                <a href="{% url 'hospital:logout' %}" class="logout-btn">🚪 Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>&copy; 2025 MediCompare+. Smart Hospital Comparison Platform. All rights reserved.</p>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        // Add to Comparison functionality
+        function addToComparison(hospitalId) {
+            fetch('{% url "hospital:add_to_comparison" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: 'hospital_id=' + hospitalId
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                updateComparisonCount();
+            });
+        }
+
+        function removeFromComparison(hospitalId) {
+            fetch('{% url "hospital:remove_from_comparison" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: 'hospital_id=' + hospitalId
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                updateComparisonCount();
+            });
+        }
+
+        function updateComparisonCount() {
+            fetch('{% url "hospital:get_comparison_list" %}')
+            .then(response => response.json())
+            .then(data => {
+                const badge = document.getElementById('comparison-count');
+                if (badge && data.count > 0) {
+                    badge.textContent = data.count;
+                    badge.style.display = 'inline-block';
+                } else if (badge) {
+                    badge.style.display = 'none';
+                }
+            });
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Update count on page load
+        document.addEventListener('DOMContentLoaded', updateComparisonCount);
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

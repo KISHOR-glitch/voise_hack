@@ -1,0 +1,160 @@
+{% extends 'hospital/base.html' %}
+
+{% block title %}Home - MediCompare+{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero mt-4">
+    <h1 class="hero-title">Find the Best Hospital Deals</h1>
+    <p class="hero-subtitle">Compare treatment costs across hospitals in real-time with detailed doctor profiles and facility information.</p>
+</section>
+
+<!-- SEARCH SECTION -->
+<section class="section mt-4">
+    <div class="card">
+        <h2 class="section-title mb-3">Search by Treatment</h2>
+        <form method="get" action="{% url 'hospital:search_results' %}" class="search-box">
+            <input 
+                type="text" 
+                name="treatment" 
+                placeholder="e.g., Gallbladder surgery, Angioplasty, C-section..." 
+                required
+            >
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+</section>
+
+<!-- FEATURED TREATMENTS -->
+<section class="section">
+    <h2 class="section-title">Popular Treatments</h2>
+    <div class="grid grid-cols-3">
+        {% for treatment in treatments %}
+        <a href="{% url 'hospital:search_results' %}?treatment={{ treatment.name }}" class="card">
+            <div class="text-center">
+                <h3 class="card-title mb-2">{{ treatment.name }}</h3>
+                <p class="text-muted">Compare costs & hospitals</p>
+                <div style="margin-top: 1rem;">
+                    <button type="button" class="btn btn-sm btn-outline" style="width: 100%;">
+                        View Options →
+                    </button>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- FEATURED HOSPITALS -->
+<section class="section">
+    <h2 class="section-title">Top-Rated Hospitals</h2>
+    <div class="grid grid-cols-2">
+        {% for hospital in featured_hospitals %}
+        <div class="card hospital-card">
+            <div class="hospital-name">{{ hospital.name }}</div>
+            <div class="hospital-city">📍 {{ hospital.city }}</div>
+            
+            <div class="hospital-meta">
+                <div class="hospital-rating">
+                    <span class="star">⭐</span>
+                    <span class="rating-value">{{ hospital.rating }}/5.0</span>
+                </div>
+                {% if hospital.insurance_supported %}
+                <span class="badge badge-success">Insurance OK</span>
+                {% endif %}
+            </div>
+
+            <div class="hospital-features">
+                {% if hospital.icu_available %}
+                <span class="tag">🏥 ICU</span>
+                {% endif %}
+                {% if hospital.nicu_available %}
+                <span class="tag">👶 NICU</span>
+                {% endif %}
+                {% if hospital.emergency_24x7 %}
+                <span class="tag">🚑 24/7</span>
+                {% endif %}
+            </div>
+
+            <p class="text-muted" style="font-size: 0.9rem;">
+                {{ hospital.address }}
+            </p>
+
+            <div class="hospital-actions mt-3">
+                <a href="{% url 'hospital:hospital_detail' hospital.id %}" class="btn btn-sm btn-primary">
+                    View Details
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+    <h2 class="section-title">How It Works</h2>
+    <div class="grid grid-cols-3">
+        <div class="card text-center">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🔍</div>
+            <h3 class="card-title">Search</h3>
+            <p>Search for any medical treatment or procedure.</p>
+        </div>
+        <div class="card text-center">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">⚖️</div>
+            <h3 class="card-title">Compare</h3>
+            <p>View costs, doctors, and facilities side-by-side.</p>
+        </div>
+        <div class="card text-center">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">💾</div>
+            <h3 class="card-title">QR Profile</h3>
+            <p>Generate medical QR codes for quick access.</p>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+    <h2 class="section-title">Key Features</h2>
+    <div class="alert alert-info">
+        <div>
+            <strong>✨ Smart Comparison</strong> - Compare multiple hospitals with detailed cost breakdowns and doctor credentials.
+        </div>
+    </div>
+    <div class="alert alert-success">
+        <div>
+            <strong>🏥 Hospital Profiles</strong> - View complete hospital information including facilities, emergency services, and insurance support.
+        </div>
+    </div>
+    <div class="alert alert-info">
+        <div>
+            <strong>📱 QR Medical Profile</strong> - Create and scan QR codes containing your medical information for quick hospital access.
+        </div>
+    </div>
+    <div class="alert alert-warning">
+        <div>
+            <strong>🔍 Smart Filters</strong> - Filter by cost, hospital type, facilities, and insurance support.
+        </div>
+    </div>
+</section>
+
+<!-- MEDICAL REPORT CTA -->
+<section class="section">
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 style="color: white; margin-bottom: 0.5rem;">📋 Create Your Medical Profile</h3>
+                <p style="color: rgba(255,255,255,0.9); margin-bottom: 0;">
+                    Upload your medical report and get a unique QR code. Share it with healthcare providers for instant access to your medical information.
+                </p>
+            </div>
+            <div class="col-md-4 text-center">
+                <a href="{% url 'hospital:upload_report' %}" class="btn btn-light btn-lg">
+                    Get Started →
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
